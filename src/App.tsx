@@ -1,63 +1,28 @@
-import './App.css'
-import ProductCard from './components/ProductCard';
-import { AppBar, Box, Toolbar, Typography } from '@mui/material';
-import CartIconButton from './components/CartIconButton';
-import useFetch from './hooks/useFetch';
-import { useContext } from 'react';
-import { CartContext } from './context/CartProvider';
-
-interface IProductsData {
-  id: string
-  title: string
-  price: string
-  description: string
-  category: string
-  image: string
-  rating: {
-    rate: string
-    count: string
-  }
-}
+import { Profiler, useRef, useState } from "react"
+import Hero from "./components/Hero"
+import SearchBar from "./components/SearchBar"
+import useFetch from "./hooks/useFetch";
+import type { IWeatherData } from "./types/weather.types";
 
 function App() {
-  const { loading, data, error } = useFetch('https://fakestoreapi.com/products')
 
+  const [city, setCity] = useState("Bhopal");
+  const searchBox = useRef<null | HTMLInputElement>(null);
+
+  const url = `https://api.weatherapi.com/v1/forecast.json?key=d78e57f3fcfd408a93873202250412&q=${city}&days=4`;
+  const { loading, data, error } = useFetch<IWeatherData>(url);
+
+  const handleSearch = () => {
+    const newCity = searchBox.current?.value || "Delhi";
+    setCity(newCity);
+  }
 
   return (
-    <>
-      <Box>
-        <AppBar position="fixed">
-          <Toolbar>
-            <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-              E-Commerce Application
-            </Typography>
-            <CartIconButton />
-          </Toolbar>
-        </AppBar>
-      </Box>
-      <div className='flex flex-wrap gap-5 justify-evenly mt-10'>
-
-        {
-          loading && <div>loading...</div>
-        }
-
-        {
-          error && <div className='text-red-500'>Something went wrong...</div>
-        }
-
-        {
-          data && Array.isArray(data) &&
-          data.map((info: IProductsData) =>
-          (
-            <>
-              <ProductCard info={info} key={info.id} />
-            </>
-          )
-          )
-        }
-      </div>
-
-    </>
+    
+    <div className="w-7xl h-screen mx-auto flex flex-col gap-5 justify-center items-center p-5">
+      <SearchBar setCity={setCity} handleSearch={handleSearch} searchBox={searchBox} />
+      <Hero city={city} data={data} loading={loading} error={error} />
+    </div>
   )
 }
 
